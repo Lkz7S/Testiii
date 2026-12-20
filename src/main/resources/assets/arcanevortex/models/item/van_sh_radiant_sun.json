@@ -1,0 +1,7 @@
+{
+ "parent": "minecraft:item/handheld",
+ "textures": {
+  "layer0": "arcanevortex:item/van_sh/van_sh_radiant_sun"
+ },
+ "render_type": "arcanevortex:cosmic"
+}

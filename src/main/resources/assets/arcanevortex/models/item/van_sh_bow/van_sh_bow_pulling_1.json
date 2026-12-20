@@ -1,0 +1,7 @@
+{
+ "parent": "arcanevortex:item/base_bow",
+ "textures": {
+  "layer0": "arcanevortex:item/van_sh/van_sh_bow/bow_1"
+ },
+ "render_type": "arcanevortex:cosmic"
+}

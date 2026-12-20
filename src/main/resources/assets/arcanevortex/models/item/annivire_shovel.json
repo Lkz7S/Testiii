@@ -1,0 +1,7 @@
+{
+ "parent": "minecraft:item/handheld",
+ "textures": {
+  "layer0": "arcanevortex:item/shovel/annivire_shovel"
+ },
+ "render_type": "arcanevortex:cosmic"
+}

@@ -1,0 +1,7 @@
+{
+ "parent": "item/generated",
+ "textures": {
+  "layer0": "arcanevortex:item/van_sh/van_sh_helmet"
+ },
+ "render_type": "arcanevortex:cosmic"
+}

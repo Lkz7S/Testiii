@@ -1,0 +1,8 @@
+{
+ "parent": "item/generated",
+ "textures": {
+  "layer0": "arcanevortex:item/van_sh/van_sh_singularity",
+  "layer1": "arcanevortex:item/van_sh/van_sh_singularity_layer1"
+ },
+ "render_type": "arcanevortex:cosmic"
+}

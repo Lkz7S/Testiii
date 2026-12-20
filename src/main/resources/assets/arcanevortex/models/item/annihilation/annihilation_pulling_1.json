@@ -1,0 +1,7 @@
+{
+ "parent": "arcanevortex:item/base_bow",
+ "textures": {
+  "layer0": "arcanevortex:item/bow/annihilation/annihilation_1"
+ },
+ "render_type": "arcanevortex:cosmic"
+}
