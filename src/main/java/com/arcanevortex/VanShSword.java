@@ -16,6 +16,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.level.Level;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.block.state.BlockState;
 import java.util.List;
 
@@ -103,9 +105,13 @@ public class VanShSword extends SwordItem {
     }
 
     // ---------- habilidades ----------
+    // Van Sh: raios coloridos (uma cor por clique). Radiant Sun: sem efeitos, o mob some e so sai XP/drops.
     @Override public boolean onLeftClickEntity(ItemStack stack, Player player, Entity entity) {
         if (entity instanceof LivingEntity le) {
-            if (!player.level().isClientSide) { Util.kill(le, player); Util.bolt(player.level(), le.position()); }
+            if (!player.level().isClientSide && player.level() instanceof ServerLevel sl) {
+                if (radiant) Util.killSilent(le, player);
+                else { Vec3 at = le.position(); Util.kill(le, player); Util.coloredBolt(sl, at, Util.randomBoltColor(), false); }
+            }
             return true;
         }
         return false;
@@ -113,13 +119,20 @@ public class VanShSword extends SwordItem {
 
     @Override public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        if (!level.isClientSide) {
-            int n = Util.killAround(player, radiant ? 400 : 30);
-            if (n > 0 || player.isShiftKeyDown()) Util.bolt(level, player.position());
+        if (level instanceof ServerLevel sl && !player.getCooldowns().isOnCooldown(this)) {
+            boolean sneak = player.isShiftKeyDown();
+            List<Vec3> spots = Util.killAroundList(player, radiant ? (sneak ? 30 : 400) : 30, radiant);
+            if (!radiant) {
+                if (sneak) Util.purpleStorm(sl, player, spots);
+                else { int rgb = Util.randomBoltColor(); for (Vec3 p : spots.subList(0, Math.min(6, spots.size()))) Util.coloredBolt(sl, p, rgb, false); }
+            }
             player.getCooldowns().addCooldown(this, 20);
         }
-        return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
+        player.startUsingItem(hand);   // segurar o botao direito = defesa estilo 1.8
+        return InteractionResultHolder.consume(stack);
     }
+    @Override public UseAnim getUseAnimation(ItemStack stack) { return UseAnim.BLOCK; }
+    @Override public int getUseDuration(ItemStack stack) { return 72000; }
 
     @Override public float getDestroySpeed(ItemStack stack, BlockState state) { return 1_000_000f; }
     @Override public boolean isCorrectToolForDrops(ItemStack stack, BlockState state) { return true; }

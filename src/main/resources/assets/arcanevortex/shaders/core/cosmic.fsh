@@ -51,7 +51,8 @@ void main() {
 
     int code = 250 - int(tex.a * 255.0 + 0.5);
     int type = code / 12;
-    float level = float(code - type * 12) / 11.0;
+    bool tip = (code == 12);   // ponta da Van Sh: preta por inteiro, inclusive as laterais
+    float level = tip ? 1.0 : float(code - type * 12) / 11.0;
     float lum = dot(base, vec3(0.299, 0.587, 0.114));
     float h = fract(time * 0.004);
 
@@ -71,6 +72,7 @@ void main() {
     float la = length(ux), lb = length(uy);
     bool side = (la * lb < 1e-12) || (abs(ux.x * uy.y - ux.y * uy.x) < 0.06 * la * lb);
     if (side) {
+        if (tip) { fragColor = vec4(0.0, 0.0, 0.0, 1.0) * ColorModulator; return; }
         // lateral: Van Sh fica estatica (lilas); Radiant Sun mostra as faixas do arco-iris, mais saturadas
         vec3 lilac = mix(base, vec3(0.92, 0.84, 1.0), 0.30);
         vec3 band = hsv2rgb(vec3(fract(base.r * 1.1 + h), 0.90, 0.80));
@@ -143,7 +145,7 @@ void main() {
                 col.rgb += hsv2rgb(vec3(hue, 0.85, 1.0)) * a * 1.5 + vec3(a * 0.35);
             } else if (type == 2) {
                 // Radiant Sun: estrelinhas brancas translucidas
-                col.rgb += vec3(a * 1.4);
+                col.rgb += vec3(a * 1.9);
             } else {
                 float r = (mod(rand1, 29.0) / 29.0) * 0.3 + 0.4;
                 float g = (mod(rand2, 35.0) / 35.0) * 0.4 + 0.6;
@@ -151,6 +153,12 @@ void main() {
                 col = col + vec4(r, g, b, 1.0) * a;
             }
         }
+    }
+    if (type == 2) {
+        // brilho da Radiant Sun: faixa clara que corre pela lamina + leve clarao pulsante
+        float sh = pow(max(0.0, sin(base.r * 7.0 - time * 0.09)), 6.0);
+        col.rgb += vec3(sh * 0.30);
+        col.rgb = mix(col.rgb, vec3(1.0), 0.10 + 0.06 * sin(time * 0.1));
     }
     col.rgb = clamp(col.rgb * (type == 2 ? 1.0 : lightmix), 0.0, 1.0);
     vec3 under = (type == 2) ? vec3(0.22, 0.08, 0.32) : base;

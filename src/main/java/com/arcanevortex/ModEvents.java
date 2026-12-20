@@ -39,7 +39,12 @@ public class ModEvents {
 
     /** Conjunto Van Sh completo: imune a todo dano, inclusive /kill e void. */
     @SubscribeEvent public static void onDamage(LivingIncomingDamageEvent e) {
-        if (e.getEntity() instanceof Player p && fullSet(p)) e.setCanceled(true);
+        if (e.getEntity() instanceof Player p) {
+            if (fullSet(p)) { e.setCanceled(true); return; }
+            // defesa estilo 1.8: segurando o botao direito com a espada, leva metade do dano
+            if (p.isUsingItem() && (p.getUseItem().getItem() instanceof VanShSword || p.getUseItem().getItem() instanceof BlackMeteorSword))
+                e.setAmount(e.getAmount() * 0.5f);
+        }
     }
 
     @SubscribeEvent public static void onDeath(LivingDeathEvent e) {

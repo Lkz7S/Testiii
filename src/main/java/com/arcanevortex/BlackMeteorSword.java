@@ -1,7 +1,11 @@
 package com.arcanevortex;
 
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
+import net.minecraft.world.level.Level;
 
 /** Dano verdadeiro a cada golpe; a cada 15 golpes abre um buraco negro que puxa e fere. */
 public class BlackMeteorSword extends SwordItem {
@@ -19,5 +23,11 @@ public class BlackMeteorSword extends SwordItem {
         }
         return super.hurtEnemy(stack, target, attacker);
     }
+    @Override public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+        player.startUsingItem(hand);   // defesa estilo 1.8
+        return InteractionResultHolder.consume(player.getItemInHand(hand));
+    }
+    @Override public UseAnim getUseAnimation(ItemStack stack) { return UseAnim.BLOCK; }
+    @Override public int getUseDuration(ItemStack stack) { return 72000; }
     @Override public boolean isFoil(ItemStack stack) { return true; }
 }
