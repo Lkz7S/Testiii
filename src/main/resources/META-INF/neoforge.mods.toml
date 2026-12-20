@@ -1,0 +1,24 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="arcanevortex"
+version="${mod_version}"
+displayName="ArcaneVortex (porte 1.21.1, uso pessoal)"
+authors="Luoee (original)"
+description="Porte parcial do ArcaneVortex para NeoForge 1.21.1."
+
+[[dependencies.arcanevortex]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.0,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.arcanevortex]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1]"
+ordering="NONE"
+side="BOTH"
