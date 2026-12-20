@@ -1,7 +1,9 @@
 #version 150
-// Portado do shader "cosmic" do mod original (ramos 0 e 1).
-// Sampler0 = atlas do jogo: alpha 254 = area cosmica, 253 = cosmica arco-iris.
-// Sampler1 = faixa com os 10 sprites cosmic_0..9 (as "singularidades").
+// Baseado no shader "cosmic" do mod original (sprites cosmic_0..9 = singularidades).
+// Sampler0 = atlas do jogo. O alpha do pixel guarda: 250 - (tipo*12 + nivel), nivel = forca da mascara (1..11).
+//   tipo 0 = cosmico generico (azul/verde)  tipo 1 = Van Sh (fundo preto, estrelas que mudam de cor)
+//   tipo 2 = Radiant Sun (interior arco-iris) tipo 3 = Radiant Sun (partes de fora, tambem mudam de cor)
+// Sampler1 = faixa com os 10 sprites.
 #define M_PI 3.1415926535897932384626433832795
 const int cosmiccount = 10;
 const int cosmicoutof = 31;
@@ -24,12 +26,6 @@ vec3 hsv2rgb(vec3 c) {
     vec3 p = abs(fract(c.xxx + K.xyz) * 6.0 - K.www);
     return c.z * mix(K.xxx, clamp(p - K.xxx, 0.0, 1.0), c.y);
 }
-vec3 getRainbowColor(float phase, float intensity) {
-    float hue = mod(phase + time * 0.001, 1.0);
-    hue += sin(phase * 10.0 + time * 0.003) * 0.1 + cos(phase * 15.0 + time * 0.005) * 0.05;
-    vec3 rainbow = hsv2rgb(vec3(hue, 1.15, intensity * 2.0));
-    return rainbow + vec3(intensity * 0.5);
-}
 mat4 rotationMatrix(vec3 axis, float angle) {
     axis = normalize(axis);
     float s = sin(angle), c = cos(angle), oc = 1.0 - c;
@@ -42,14 +38,36 @@ mat4 rotationMatrix(vec3 axis, float angle) {
 void main() {
     vec4 tex = texture(Sampler0, texCoord0);
     if (tex.a < 0.1) discard;
-    if (tex.a > 0.999) { fragColor = vec4(tex.rgb * vertexColor.rgb, 1.0) * ColorModulator; return; }
-    int useType = tex.a < 0.994 ? 1 : 0;
-    int uvtiles = 16;
+    vec3 base = tex.rgb * vertexColor.rgb;
+    if (tex.a > 0.999) { fragColor = vec4(base, 1.0) * ColorModulator; return; }
 
-    vec4 col = vec4(0.02, 0.01, 0.05, 1.0);
+    int code = 250 - int(tex.a * 255.0 + 0.5);
+    int type = code / 12;
+    float level = float(code - type * 12) / 11.0;
+    float lum = dot(base, vec3(0.299, 0.587, 0.114));
+    float h = fract(time * 0.004);
+
+    // cor "de fora" (laterais e bainha): Van Sh fica estatica; Radiant Sun muda de cor, sempre diferente do interior
+    vec3 outer = hsv2rgb(vec3(fract(h + 0.27 + lum * 0.12), 0.70, 0.30 + 0.70 * lum));
+    if (type == 3) { fragColor = vec4(outer, 1.0) * ColorModulator; return; }
+
+    // face lateral do item 3D: o mapeamento de textura dela e degenerado (derivadas quase paralelas)
+    vec2 ux = dFdx(texCoord0), uy = dFdy(texCoord0);
+    float la = length(ux), lb = length(uy);
+    bool side = (la * lb < 1e-12) || (abs(ux.x * uy.y - ux.y * uy.x) < 0.06 * la * lb);
+    if (side) {
+        vec3 lilac = mix(base, vec3(0.92, 0.84, 1.0), 0.30);
+        fragColor = vec4(type == 2 ? outer : lilac, 1.0) * ColorModulator;
+        return;
+    }
+
+    int uvtiles = 16;
     float pulse = mod(time, 400.0) / 400.0;
-    if (useType == 1) {
-        col.rgb = getRainbowColor(pulse + length(fPos) * 0.1, 0.05);
+    vec4 col = vec4(0.02, 0.01, 0.05, 1.0);
+    if (type == 1) {
+        col.rgb = vec3(0.0);
+    } else if (type == 2) {
+        col.rgb = hsv2rgb(vec3(h, 0.85, 0.16));
     } else {
         col.g = sin(pulse * M_PI * 2.0) * 0.075 + 0.225;
         col.b = cos(pulse * M_PI * 2.0) * 0.05 + 0.3;
@@ -101,11 +119,14 @@ void main() {
             vec4 tcol = texture(Sampler1, cosmictex);
             float a = tcol.r * (0.5 + (1.0 / float(mult))) * (1.0 - smoothstep(0.15, 0.48, abs(rawv - 0.5)));
 
-            if (useType == 1) {
-                float starPhase = rand1 * 0.1 + rand2 * 0.05 + time * 0.002;
-                float intensity = a * (sin(time * 0.005 + rand3) * 0.3 + 0.7);
-                vec3 rc = getRainbowColor(starPhase, intensity);
-                col.rgb += rc + vec3(intensity * 0.8);
+            if (type == 1) {
+                // Van Sh: cada singularidade troca de cor sozinha
+                float hue = fract(rand1 * 0.00037 + rand2 * 0.0011 + time * 0.003);
+                col.rgb += hsv2rgb(vec3(hue, 0.85, 1.0)) * a * 1.5 + vec3(a * 0.35);
+            } else if (type == 2) {
+                // Radiant Sun: estrelas na cor complementar do fundo
+                float hue = fract(h + 0.5 + (mod(rand1, 13.0) / 13.0 - 0.5) * 0.12);
+                col.rgb += hsv2rgb(vec3(hue, 0.90, 1.0)) * a * 1.5 + vec3(a * 0.4);
             } else {
                 float r = (mod(rand1, 29.0) / 29.0) * 0.3 + 0.4;
                 float g = (mod(rand2, 35.0) / 35.0) * 0.4 + 0.6;
@@ -114,7 +135,6 @@ void main() {
             }
         }
     }
-    col.rgb *= lightmix;
-    col = clamp(col, 0.0, 1.0);
-    fragColor = vec4(col.rgb, 1.0) * ColorModulator;
+    col.rgb = clamp(col.rgb * lightmix, 0.0, 1.0);
+    fragColor = vec4(mix(base, col.rgb, level), 1.0) * ColorModulator;
 }
