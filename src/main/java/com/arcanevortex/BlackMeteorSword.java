@@ -28,6 +28,6 @@ public class BlackMeteorSword extends SwordItem {
         return InteractionResultHolder.consume(player.getItemInHand(hand));
     }
     @Override public UseAnim getUseAnimation(ItemStack stack) { return UseAnim.BLOCK; }
-    @Override public int getUseDuration(ItemStack stack) { return 72000; }
+    @Override public int getUseDuration(ItemStack stack, LivingEntity entity) { return 72000; }
     @Override public boolean isFoil(ItemStack stack) { return true; }
 }

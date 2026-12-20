@@ -132,7 +132,7 @@ public class VanShSword extends SwordItem {
         return InteractionResultHolder.consume(stack);
     }
     @Override public UseAnim getUseAnimation(ItemStack stack) { return UseAnim.BLOCK; }
-    @Override public int getUseDuration(ItemStack stack) { return 72000; }
+    @Override public int getUseDuration(ItemStack stack, LivingEntity entity) { return 72000; }
 
     @Override public float getDestroySpeed(ItemStack stack, BlockState state) { return 1_000_000f; }
     @Override public boolean isCorrectToolForDrops(ItemStack stack, BlockState state) { return true; }
