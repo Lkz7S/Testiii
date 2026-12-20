@@ -28,16 +28,14 @@ public class VanShPickaxe extends PickaxeItem {
         }
         return InteractionResultHolder.pass(stack);
     }
-    @Override public boolean onBlockStartBreak(ItemStack stack, BlockPos pos, Player player) {
-        if (player.level() instanceof ServerLevel level) {
-            int r = (RANGES[Util.getInt(stack, "MiningMode") % RANGES.length] - 1) / 2;
-            if (r > 0) for (BlockPos p : BlockPos.betweenClosed(pos.offset(-r, -r, -r), pos.offset(r, r, r))) {
-                if (p.equals(pos)) continue;
-                BlockState s = level.getBlockState(p);
-                if (!s.isAir() && s.getDestroySpeed(level, p) >= 0) level.destroyBlock(p.immutable(), true, player);
-            }
+    public static void breakArea(ServerLevel level, BlockPos pos, Player player, ItemStack stack) {
+        int r = (RANGES[Util.getInt(stack, "MiningMode") % RANGES.length] - 1) / 2;
+        if (r <= 0) return;
+        for (BlockPos p : BlockPos.betweenClosed(pos.offset(-r, -r, -r), pos.offset(r, r, r))) {
+            if (p.equals(pos)) continue;
+            BlockState s = level.getBlockState(p);
+            if (!s.isAir() && s.getDestroySpeed(level, p) >= 0) level.destroyBlock(p.immutable(), true, player);
         }
-        return false;
     }
     @Override public float getDestroySpeed(ItemStack stack, BlockState state) { return 1_000_000f; }
     @Override public boolean isCorrectToolForDrops(ItemStack stack, BlockState state) { return true; }

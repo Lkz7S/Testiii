@@ -11,7 +11,11 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
@@ -48,11 +52,18 @@ public class ModEvents {
         if (p.getY() < p.level().getMinBuildHeight() - 10 && p instanceof ServerPlayer sp) { sp.teleportTo(sp.getX(), sp.level().getMaxBuildHeight(), sp.getZ()); sp.fallDistance = 0; }
     }
 
+    /** Picareta Van Sh: quebra em area (1/3/5/7/9). */
+    @SubscribeEvent public static void onBreak(BlockEvent.BreakEvent e) {
+        Player p = e.getPlayer();
+        ItemStack s = p.getMainHandItem();
+        if (s.getItem() instanceof VanShPickaxe && p.level() instanceof ServerLevel lvl) VanShPickaxe.breakArea(lvl, e.getPos(), p, s);
+    }
+
     @SubscribeEvent public static void onServerTick(ServerTickEvent.Post e) { BlackHole.tickAll(); }
 
     /** Flechas do Van Sh Bow: matam ao acertar; modos raio e explosao. */
     @SubscribeEvent public static void onImpact(ProjectileImpactEvent e) {
-        Entity proj = e.getProjectile();
+        Projectile proj = e.getProjectile();
         Level level = proj.level();
         if (level.isClientSide || !proj.getTags().contains("av_kill")) return;
         HitResult r = e.getRayTraceResult();
