@@ -26,6 +26,14 @@ vec3 hsv2rgb(vec3 c) {
     vec3 p = abs(fract(c.xxx + K.xyz) * 6.0 - K.www);
     return c.z * mix(K.xxx, clamp(p - K.xxx, 0.0, 1.0), c.y);
 }
+vec3 rgb2hsv(vec3 c) {
+    vec4 K = vec4(0.0, -1.0 / 3.0, 2.0 / 3.0, -1.0);
+    vec4 p = mix(vec4(c.bg, K.wz), vec4(c.gb, K.xy), step(c.b, c.g));
+    vec4 q = mix(vec4(p.xyw, c.r), vec4(c.r, p.yzx), step(p.x, c.r));
+    float d = q.x - min(q.w, q.y);
+    float e = 1.0e-10;
+    return vec3(abs(q.z + (q.w - q.y) / (6.0 * d + e)), d / (q.x + e), q.x);
+}
 mat4 rotationMatrix(vec3 axis, float angle) {
     axis = normalize(axis);
     float s = sin(angle), c = cos(angle), oc = 1.0 - c;
@@ -47,17 +55,26 @@ void main() {
     float lum = dot(base, vec3(0.299, 0.587, 0.114));
     float h = fract(time * 0.004);
 
-    // cor "de fora" (laterais e bainha): Van Sh fica estatica; Radiant Sun muda de cor, sempre diferente do interior
-    vec3 outer = hsv2rgb(vec3(fract(h + 0.27 + lum * 0.12), 0.70, 0.30 + 0.70 * lum));
-    if (type == 3) { fragColor = vec4(outer, 1.0) * ColorModulator; return; }
+    // Radiant Sun: contorno brilhante (rosa -> dourado) e partes de fora com a cor original girando de leve
+    if (type == 4) {
+        float oh = fract(0.90 + 0.16 * sin(time * 0.035));
+        fragColor = vec4(hsv2rgb(vec3(oh, 0.40, 1.0)), 1.0) * ColorModulator; return;
+    }
+    if (type == 3) {
+        vec3 hb = rgb2hsv(base);
+        vec3 outer = hsv2rgb(vec3(fract(hb.x + 0.10 * sin(time * 0.03)), clamp(hb.y * 1.1, 0.0, 1.0), hb.z));
+        fragColor = vec4(outer, 1.0) * ColorModulator; return;
+    }
 
     // face lateral do item 3D: o mapeamento de textura dela e degenerado (derivadas quase paralelas)
     vec2 ux = dFdx(texCoord0), uy = dFdy(texCoord0);
     float la = length(ux), lb = length(uy);
     bool side = (la * lb < 1e-12) || (abs(ux.x * uy.y - ux.y * uy.x) < 0.06 * la * lb);
     if (side) {
+        // lateral: Van Sh fica estatica (lilas); Radiant Sun mostra as faixas do arco-iris, mais saturadas
         vec3 lilac = mix(base, vec3(0.92, 0.84, 1.0), 0.30);
-        fragColor = vec4(type == 2 ? outer : lilac, 1.0) * ColorModulator;
+        vec3 band = hsv2rgb(vec3(fract(base.r * 1.1 + h), 0.90, 0.80));
+        fragColor = vec4(type == 2 ? band : lilac, 1.0) * ColorModulator;
         return;
     }
 
@@ -67,7 +84,8 @@ void main() {
     if (type == 1) {
         col.rgb = vec3(0.0);
     } else if (type == 2) {
-        col.rgb = hsv2rgb(vec3(h, 0.85, 0.16));
+        // lamina: degrade arco-iris que anda pela espada (base.r = posicao na lamina, base.g = sombreado)
+        col.rgb = hsv2rgb(vec3(fract(base.r * 1.1 + h), 0.50, 0.88 + 0.12 * base.g));
     } else {
         col.g = sin(pulse * M_PI * 2.0) * 0.075 + 0.225;
         col.b = cos(pulse * M_PI * 2.0) * 0.05 + 0.3;
@@ -124,9 +142,8 @@ void main() {
                 float hue = fract(rand1 * 0.00037 + rand2 * 0.0011 + time * 0.003);
                 col.rgb += hsv2rgb(vec3(hue, 0.85, 1.0)) * a * 1.5 + vec3(a * 0.35);
             } else if (type == 2) {
-                // Radiant Sun: estrelas na cor complementar do fundo
-                float hue = fract(h + 0.5 + (mod(rand1, 13.0) / 13.0 - 0.5) * 0.12);
-                col.rgb += hsv2rgb(vec3(hue, 0.90, 1.0)) * a * 1.5 + vec3(a * 0.4);
+                // Radiant Sun: estrelinhas brancas translucidas
+                col.rgb += vec3(a * 1.4);
             } else {
                 float r = (mod(rand1, 29.0) / 29.0) * 0.3 + 0.4;
                 float g = (mod(rand2, 35.0) / 35.0) * 0.4 + 0.6;
@@ -135,6 +152,7 @@ void main() {
             }
         }
     }
-    col.rgb = clamp(col.rgb * lightmix, 0.0, 1.0);
-    fragColor = vec4(mix(base, col.rgb, level), 1.0) * ColorModulator;
+    col.rgb = clamp(col.rgb * (type == 2 ? 1.0 : lightmix), 0.0, 1.0);
+    vec3 under = (type == 2) ? vec3(0.22, 0.08, 0.32) : base;
+    fragColor = vec4(mix(under, col.rgb, level), 1.0) * ColorModulator;
 }

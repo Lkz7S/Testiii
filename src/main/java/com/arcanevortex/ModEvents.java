@@ -14,6 +14,12 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.item.ArrowItem;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
@@ -59,16 +65,51 @@ public class ModEvents {
         if (s.getItem() instanceof VanShPickaxe && p.level() instanceof ServerLevel lvl) VanShPickaxe.breakArea(lvl, e.getPos(), p, s);
     }
 
-    @SubscribeEvent public static void onServerTick(ServerTickEvent.Post e) { BlackHole.tickAll(); }
+    @SubscribeEvent public static void onServerTick(ServerTickEvent.Post e) { BlackHole.tickAll(); Zones.tickAll(); }
 
-    /** Flechas do Van Sh Bow: matam ao acertar; modos raio e explosao. */
+    private static void rain(ServerLevel level, Vec3 at, LivingEntity owner, int count, double dmg) {
+        for (int i = 0; i < count; i++) {
+            AbstractArrow a = ((ArrowItem) Items.ARROW).createArrow(level, new ItemStack(Items.ARROW), owner, null);
+            a.setPos(at.x + (level.random.nextDouble() - 0.5) * 14, at.y + 22 + level.random.nextDouble() * 8, at.z + (level.random.nextDouble() - 0.5) * 14);
+            a.shoot(0, -1, 0, 2.5f, 3f);
+            a.setBaseDamage(dmg);
+            a.setCritArrow(true);
+            a.pickup = AbstractArrow.Pickup.DISALLOWED;
+            level.addFreshEntity(a);
+        }
+    }
+    private static void aoe(ServerLevel l, Vec3 at, double r, float dmg, Entity owner) {
+        l.sendParticles(ParticleTypes.EXPLOSION_EMITTER, at.x, at.y, at.z, 1, 0, 0, 0, 0);
+        for (LivingEntity x : l.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(r), z -> z != owner && z.isAlive())) {
+            x.invulnerableTime = 0;
+            x.hurt(l.damageSources().genericKill(), dmg);
+        }
+    }
+
+    /** Poderes dos arcos, aplicados quando a flecha marcada acerta algo. */
     @SubscribeEvent public static void onImpact(ProjectileImpactEvent e) {
         Projectile proj = e.getProjectile();
-        Level level = proj.level();
-        if (level.isClientSide || !proj.getTags().contains("av_kill")) return;
+        if (!(proj.level() instanceof ServerLevel sl) || proj.getTags().isEmpty()) return;
+        var tags = proj.getTags();
         HitResult r = e.getRayTraceResult();
-        if (r instanceof EntityHitResult ehr) Util.kill(ehr.getEntity(), proj.getOwner());
-        if (proj.getTags().contains("av_lightning")) Util.bolt(level, r.getLocation());
-        if (proj.getTags().contains("av_explosion")) level.explode(proj.getOwner(), r.getLocation().x, r.getLocation().y, r.getLocation().z, 6f, Level.ExplosionInteraction.NONE);
+        Vec3 at = r.getLocation();
+        Entity owner = proj.getOwner();
+        LivingEntity lo = owner instanceof LivingEntity l ? l : null;
+
+        if (tags.contains("av_kill")) {                                   // Van Sh Bow
+            if (r instanceof EntityHitResult ehr) Util.kill(ehr.getEntity(), owner);
+            if (tags.contains("av_lightning")) Util.bolt(sl, at);
+            if (tags.contains("av_explosion")) sl.explode(owner, at.x, at.y, at.z, 6f, Level.ExplosionInteraction.NONE);
+            return;
+        }
+        boolean used = true;
+        if (tags.contains("av_nebula") && lo != null) { sl.sendParticles(ParticleTypes.PORTAL, at.x, at.y + 1, at.z, 60, 1, 1, 1, 0.3); rain(sl, at, lo, 20 + sl.random.nextInt(21), 600); }
+        else if (tags.contains("av_nebula_big")) Zones.add(sl, at, 23, 100, 5, 1500f, owner);
+        else if (tags.contains("av_octa")) aoe(sl, at, 4, 6000f, owner);
+        else if (tags.contains("av_hyper")) aoe(sl, at, 16, 18000f, owner);
+        else if (tags.contains("av_annih")) { if (r instanceof EntityHitResult ehr && ehr.getEntity() != owner) { ehr.getEntity().invulnerableTime = 0; ehr.getEntity().hurt(sl.damageSources().genericKill(), 1200f); } }
+        else if (tags.contains("av_annih_big")) Zones.add(sl, at, 5, 100, 4, 1200f, owner);
+        else used = false;
+        if (used) proj.discard();
     }
 }

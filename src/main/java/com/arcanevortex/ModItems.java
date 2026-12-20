@@ -31,7 +31,7 @@ public class ModItems {
     public static final DeferredItem<Item> VAN_SH_SHOVEL = ITEMS.register("van_sh_shovel", VanShShovel::new);
     public static final DeferredItem<Item> VAN_SH_HOE = ITEMS.register("van_sh_hoe", VanShHoe::new);
     public static final DeferredItem<Item> VAN_SH_SHEARS = ITEMS.register("van_sh_shears", VanShShears::new);
-    public static final DeferredItem<Item> VAN_SH_BOW = ITEMS.register("van_sh_bow", () -> new InfiniteBow(1.0e30, true));
+    public static final DeferredItem<Item> VAN_SH_BOW = ITEMS.register("van_sh_bow", () -> new InfiniteBow(InfiniteBow.Kind.VANSH, 1.0e30));
     public static final DeferredItem<Item> VAN_SH_GEMSTONE = ITEMS.register("van_sh_gemstone", () -> new Item(epic()));
     public static final DeferredItem<Item> VAN_SH_PI = ITEMS.register("van_sh_pi", VanShPi::new);
     public static final DeferredItem<Item> VAN_SH_SINGULARITY = ITEMS.register("van_sh_singularity", () -> new Item(epic()));
@@ -40,9 +40,9 @@ public class ModItems {
     public static final DeferredItem<Item> VAN_SH_LEGGINGS = ITEMS.register("van_sh_leggings", () -> new ArmorItem(VAN_SH_ARMOR, ArmorItem.Type.LEGGINGS, epic1()));
     public static final DeferredItem<Item> VAN_SH_BOOTS = ITEMS.register("van_sh_boots", () -> new ArmorItem(VAN_SH_ARMOR, ArmorItem.Type.BOOTS, epic1()));
 
-    public static final DeferredItem<Item> NEBULA_BOW = ITEMS.register("nebula_bow", () -> new InfiniteBow(600, false));
-    public static final DeferredItem<Item> SKY_RIPPER = ITEMS.register("sky_ripper", () -> new InfiniteBow(6000, false));
-    public static final DeferredItem<Item> ANNIHILATION = ITEMS.register("annihilation", () -> new InfiniteBow(1200, false));
+    public static final DeferredItem<Item> NEBULA_BOW = ITEMS.register("nebula_bow", () -> new InfiniteBow(InfiniteBow.Kind.NEBULA, 600));
+    public static final DeferredItem<Item> SKY_RIPPER = ITEMS.register("sky_ripper", () -> new InfiniteBow(InfiniteBow.Kind.SKY_RIPPER, 6000));
+    public static final DeferredItem<Item> ANNIHILATION = ITEMS.register("annihilation", () -> new InfiniteBow(InfiniteBow.Kind.ANNIHILATION, 1200));
     public static final DeferredItem<Item> BLACK_METEOR_RAINBOW_TRACE = ITEMS.register("black_meteor_rainbow_trace", BlackMeteorSword::new);
 
     private static Item.Properties tool(ModTier t, float dmg, float spd) { return epic().attributes(DiggerItem.createAttributes(t, dmg, spd)); }
