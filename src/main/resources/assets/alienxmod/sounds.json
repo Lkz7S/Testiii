@@ -1,0 +1,50 @@
+{
+  "transform_start": {
+    "subtitle": "subtitles.alienxmod.transform_start",
+    "sounds": [
+      { "name": "minecraft:block.beacon.activate", "type": "event", "pitch": 0.65, "volume": 0.9 }
+    ]
+  },
+  "transform_end": {
+    "subtitle": "subtitles.alienxmod.transform_end",
+    "sounds": [
+      { "name": "minecraft:block.beacon.deactivate", "type": "event", "pitch": 0.8, "volume": 0.85 }
+    ]
+  },
+  "consensus_granted": {
+    "subtitle": "subtitles.alienxmod.consensus_granted",
+    "sounds": [
+      { "name": "minecraft:block.amethyst_block.chime", "type": "event", "pitch": 0.8, "volume": 1.0 }
+    ]
+  },
+  "vortex_cast": {
+    "subtitle": "subtitles.alienxmod.vortex_cast",
+    "sounds": [
+      { "name": "minecraft:block.portal.trigger", "type": "event", "pitch": 0.55, "volume": 0.6 }
+    ]
+  },
+  "telekinesis_cast": {
+    "subtitle": "subtitles.alienxmod.telekinesis_cast",
+    "sounds": [
+      { "name": "minecraft:block.amethyst_block.resonate", "type": "event", "pitch": 0.7, "volume": 0.9 }
+    ]
+  },
+  "rewind_cast": {
+    "subtitle": "subtitles.alienxmod.rewind_cast",
+    "sounds": [
+      { "name": "minecraft:block.beacon.power_select", "type": "event", "pitch": 1.15, "volume": 0.9 }
+    ]
+  },
+  "clone_summon": {
+    "subtitle": "subtitles.alienxmod.clone_summon",
+    "sounds": [
+      { "name": "minecraft:entity.enderman.teleport", "type": "event", "pitch": 1.25, "volume": 0.85 }
+    ]
+  },
+  "rift_slash": {
+    "subtitle": "subtitles.alienxmod.rift_slash",
+    "sounds": [
+      { "name": "minecraft:entity.warden.sonic_boom", "type": "event", "pitch": 1.6, "volume": 0.5 }
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "EOE",
+    "NSN",
+    "EOE"
+  ],
+  "key": {
+    "E": { "item": "minecraft:echo_shard" },
+    "O": { "item": "minecraft:ender_eye" },
+    "N": { "item": "minecraft:netherite_ingot" },
+    "S": { "item": "minecraft:nether_star" }
+  },
+  "result": {
+    "id": "alienxmod:celestial_core",
+    "count": 1
+  }
+}
