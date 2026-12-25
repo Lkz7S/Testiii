@@ -14,8 +14,9 @@ public final class AlienXKeybinds {
     public static final KeyMapping REWIND = create("key.alienxmod.rewind", GLFW.GLFW_KEY_V);
     public static final KeyMapping DUPLICATION = create("key.alienxmod.duplication", GLFW.GLFW_KEY_C);
     public static final KeyMapping RIFT = create("key.alienxmod.rift", GLFW.GLFW_KEY_X);
+    public static final KeyMapping RADIAL_MENU = create("key.alienxmod.radial_menu", GLFW.GLFW_KEY_K);
 
-    public static final KeyMapping[] ALL = {VORTEX, TELEKINESIS, REWIND, DUPLICATION, RIFT};
+    public static final KeyMapping[] ALL = {VORTEX, TELEKINESIS, REWIND, DUPLICATION, RIFT, RADIAL_MENU};
 
     public static KeyMapping forAbility(AbilityType type) {
         return switch (type) {

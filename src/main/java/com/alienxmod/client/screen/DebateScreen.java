@@ -1,13 +1,19 @@
 package com.alienxmod.client.screen;
 
+import com.alienxmod.AlienXMod;
 import com.alienxmod.network.DebateVotePayload;
+import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 public class DebateScreen extends Screen {
+    private static final ResourceLocation BACKDROP =
+            ResourceLocation.fromNamespaceAndPath(AlienXMod.MOD_ID, "textures/gui/cosmos_backdrop.png");
+
     private final int round;
     private final int serenaTrust;
     private final int bellicusTrust;
@@ -67,19 +73,23 @@ public class DebateScreen extends Screen {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        graphics.fill(0, 0, this.width, this.height, 0xD404040B);
+        graphics.fill(0, 0, this.width, this.height, 0xD803040B);
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 0.45F);
+        graphics.blit(BACKDROP, 0, 0, this.width, this.height, 0.0F, 0.0F, 128, 128, 128, 128);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.disableBlend();
 
         int cx = this.width / 2;
         int cy = this.height / 2;
 
-        // Duas faces estilizadas verdes (Serena à esquerda, Bellicus à direita)
         drawFace(graphics, cx - 105, cy - 66, 0xFF39FF6E, false);
         drawFace(graphics, cx + 65, cy - 66, 0xFF2ED95B, true);
 
         graphics.drawCenteredString(this.font, this.title, cx, cy - 104, 0xFFB8FFC8);
         graphics.drawCenteredString(this.font, Component.literal(PROMPTS[round][0]), cx, cy - 86, 0xFFFFFFFF);
 
-        // Barras de consenso
         drawTrustBar(graphics, cx - 150, cy - 22, 120, serenaTrust, "Serena", 0xFF52FFA8);
         drawTrustBar(graphics, cx + 30, cy - 22, 120, bellicusTrust, "Bellicus", 0xFF3DFF6A);
 
@@ -89,10 +99,8 @@ public class DebateScreen extends Screen {
     private void drawFace(GuiGraphics g, int x, int y, int color, boolean angry) {
         g.fill(x, y, x + 40, y + 36, 0xFF061E0D);
         g.renderOutline(x, y, 40, 36, color);
-        // Olhos
         g.fill(x + 8, y + (angry ? 12 : 10), x + 16, y + 17, color);
         g.fill(x + 24, y + (angry ? 12 : 10), x + 32, y + 17, color);
-        // Expressao
         g.fill(x + 12, y + 26, x + 28, y + 28, color);
     }
 

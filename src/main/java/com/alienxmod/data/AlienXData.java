@@ -21,7 +21,8 @@ public class AlienXData {
             Codec.INT.optionalFieldOf("cdRewind", 0).forGetter(d -> d.cdRewind),
             Codec.INT.optionalFieldOf("cdDuplication", 0).forGetter(d -> d.cdDuplication),
             Codec.INT.optionalFieldOf("cdRift", 0).forGetter(d -> d.cdRift),
-            Codec.BOOL.optionalFieldOf("grantedFlight", false).forGetter(d -> d.grantedFlight)
+            Codec.BOOL.optionalFieldOf("grantedFlight", false).forGetter(d -> d.grantedFlight),
+            Codec.BOOL.optionalFieldOf("immortal", true).forGetter(d -> d.immortal)
     ).apply(instance, AlienXData::new));
 
     public static final StreamCodec<ByteBuf, AlienXData> STREAM_CODEC = new StreamCodec<>() {
@@ -41,6 +42,7 @@ public class AlienXData {
                     buf.readInt(),
                     buf.readInt(),
                     buf.readInt(),
+                    buf.readBoolean(),
                     buf.readBoolean()
             );
         }
@@ -61,6 +63,7 @@ public class AlienXData {
             buf.writeInt(d.cdDuplication);
             buf.writeInt(d.cdRift);
             buf.writeBoolean(d.grantedFlight);
+            buf.writeBoolean(d.immortal);
         }
     };
 
@@ -78,6 +81,7 @@ public class AlienXData {
     private int cdDuplication;
     private int cdRift;
     private boolean grantedFlight;
+    private boolean immortal = true;
     private long lastAbilityPacketTick = -100L;
 
     public AlienXData() {}
@@ -96,7 +100,8 @@ public class AlienXData {
             int cdRewind,
             int cdDuplication,
             int cdRift,
-            boolean grantedFlight
+            boolean grantedFlight,
+            boolean immortal
     ) {
         this.state = state;
         this.transformTicksRemaining = transformTicksRemaining;
@@ -112,6 +117,7 @@ public class AlienXData {
         this.cdDuplication = cdDuplication;
         this.cdRift = cdRift;
         this.grantedFlight = grantedFlight;
+        this.immortal = immortal;
     }
 
     public AlienXData copy() {
@@ -120,7 +126,7 @@ public class AlienXData {
                 debateRound, serenaTrust, bellicusTrust,
                 consensusUnlocked, unlockTicksRemaining,
                 cdVortex, cdTelekinesis, cdRewind, cdDuplication, cdRift,
-                grantedFlight
+                grantedFlight, immortal
         );
     }
 
@@ -139,6 +145,7 @@ public class AlienXData {
         this.cdDuplication = other.cdDuplication;
         this.cdRift = other.cdRift;
         this.grantedFlight = other.grantedFlight;
+        this.immortal = other.immortal;
     }
 
     public AlienXState getState() { return state; }
@@ -170,6 +177,9 @@ public class AlienXData {
 
     public boolean isGrantedFlight() { return grantedFlight; }
     public void setGrantedFlight(boolean grantedFlight) { this.grantedFlight = grantedFlight; }
+
+    public boolean isImmortal() { return immortal; }
+    public void setImmortal(boolean immortal) { this.immortal = immortal; }
 
     public long getLastAbilityPacketTick() { return lastAbilityPacketTick; }
     public void setLastAbilityPacketTick(long tick) { this.lastAbilityPacketTick = tick; }
@@ -213,6 +223,7 @@ public class AlienXData {
         this.cdDuplication = 0;
         this.cdRift = 0;
         this.grantedFlight = false;
+        this.immortal = true;
         resetDebate();
     }
 

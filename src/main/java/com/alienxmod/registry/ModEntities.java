@@ -2,7 +2,9 @@ package com.alienxmod.registry;
 
 import com.alienxmod.AlienXMod;
 import com.alienxmod.entity.AlienXCloneEntity;
+import com.alienxmod.entity.DimensionalRiftEntity;
 import com.alienxmod.entity.GravityVortexEntity;
+import com.alienxmod.entity.TemporalPulseEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -30,6 +32,26 @@ public final class ModEntities {
                             .clientTrackingRange(10)
                             .updateInterval(1)
                             .build("gravity_vortex")
+            );
+
+    public static final DeferredHolder<EntityType<?>, EntityType<DimensionalRiftEntity>> DIMENSIONAL_RIFT =
+            ENTITIES.register(
+                    "dimensional_rift",
+                    () -> EntityType.Builder.<DimensionalRiftEntity>of(DimensionalRiftEntity::new, MobCategory.MISC)
+                            .sized(1.0F, 2.2F)
+                            .clientTrackingRange(10)
+                            .updateInterval(2)
+                            .build("dimensional_rift")
+            );
+
+    public static final DeferredHolder<EntityType<?>, EntityType<TemporalPulseEntity>> TEMPORAL_PULSE =
+            ENTITIES.register(
+                    "temporal_pulse",
+                    () -> EntityType.Builder.<TemporalPulseEntity>of(TemporalPulseEntity::new, MobCategory.MISC)
+                            .sized(0.8F, 0.8F)
+                            .clientTrackingRange(10)
+                            .updateInterval(2)
+                            .build("temporal_pulse")
             );
 
     private ModEntities() {}

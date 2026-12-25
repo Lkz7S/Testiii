@@ -59,11 +59,11 @@ public final class BlockRewindManager {
             }
             level.setBlock(snap.pos(), snap.state(), 3);
             level.sendParticles(
-                    ModParticles.STAR_MOTE.get(),
+                    ModParticles.CLOCK_SHARD.get(),
                     snap.pos().getX() + 0.5,
                     snap.pos().getY() + 0.5,
                     snap.pos().getZ() + 0.5,
-                    4, 0.25, 0.25, 0.25, 0.02
+                    4, 0.25, 0.25, 0.25, 0.03
             );
             it.remove();
             restored++;

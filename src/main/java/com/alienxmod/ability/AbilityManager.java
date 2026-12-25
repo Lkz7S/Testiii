@@ -5,6 +5,7 @@ import com.alienxmod.data.AlienXData;
 import com.alienxmod.data.AlienXState;
 import com.alienxmod.network.ModNetwork;
 import com.alienxmod.registry.ModAttachments;
+import com.alienxmod.registry.ModParticles;
 import com.alienxmod.registry.ModSounds;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -28,7 +29,6 @@ public final class AbilityManager {
             return;
         }
 
-        // Telecinese pode ser re-pressionada para arremessar enquanto segura um alvo
         if (type == AbilityType.TELEKINESIS && TelekinesisAbility.isHolding(player.getUUID())) {
             TelekinesisAbility.toggleOrCast(player);
             data.setCooldown(type, type.getCooldownTicks());
@@ -50,7 +50,6 @@ public final class AbilityManager {
 
         if (fired) {
             if (type == AbilityType.TELEKINESIS && TelekinesisAbility.isHolding(player.getUUID())) {
-                // Cooldown cheio inicia ao soltar/arremessar; aplica micro-cooldown de segurança
                 data.setCooldown(type, 10);
             } else {
                 data.setCooldown(type, type.getCooldownTicks());
@@ -80,8 +79,10 @@ public final class AbilityManager {
         } else {
             data.resetDebate();
             data.setState(AlienXState.DEBATING);
+            data.setImmortal(AlienXConfig.ABSOLUTE_IMMORTALITY.get());
             player.setDeltaMovement(0.0, 0.0, 0.0);
             player.hurtMarked = true;
+            player.serverLevel().sendParticles(ModParticles.GREEN_RING.get(), player.getX(), player.getY() + 1.0, player.getZ(), 4, 0.4, 0.4, 0.4, 0.04);
             player.serverLevel().playSound(null, player.blockPosition(), ModSounds.TRANSFORM_START.get(), SoundSource.PLAYERS, 0.9F, 0.65F);
             ModNetwork.syncToTrackingAndSelf(player, data);
             ModNetwork.openDebateScreen(player, data);
@@ -94,7 +95,6 @@ public final class AbilityManager {
             return;
         }
 
-        // -1: Intervenção de emergência (destransformar)
         if (optionIndex < 0) {
             revertTransformation(player, false);
             data.setTransformCooldownTicks(5 * 20);
@@ -102,7 +102,6 @@ public final class AbilityManager {
             return;
         }
 
-        // 0: Favorece Serena | 1: Equilibrado (racional) | 2: Favorece Bellicus
         switch (optionIndex) {
             case 0 -> {
                 data.setSerenaTrust(data.getSerenaTrust() + 30);
@@ -126,7 +125,6 @@ public final class AbilityManager {
             if (data.getSerenaTrust() >= 65 && data.getBellicusTrust() >= 65) {
                 grantControl(player, data);
             } else {
-                // Recomeça com leve bônus para não frustrar o jogador
                 data.setDebateRound(0);
                 data.setSerenaTrust(Math.max(45, data.getSerenaTrust()));
                 data.setBellicusTrust(Math.max(45, data.getBellicusTrust()));
@@ -146,6 +144,13 @@ public final class AbilityManager {
         data.setUnlockTicksRemaining(AlienXConfig.CONSENSUS_UNLOCK_MINUTES.get() * 60 * 20);
         data.setTransformTicksRemaining(AlienXConfig.TRANSFORM_DURATION_SECONDS.get() * 20);
         data.setTransformCooldownTicks(0);
+        data.setImmortal(AlienXConfig.ABSOLUTE_IMMORTALITY.get());
+
+        if (AlienXConfig.ABSOLUTE_IMMORTALITY.get()) {
+            player.setHealth(player.getMaxHealth());
+            player.clearFire();
+            player.setAirSupply(player.getMaxAirSupply());
+        }
 
         if (!player.getAbilities().mayfly) {
             player.getAbilities().mayfly = true;
@@ -153,8 +158,15 @@ public final class AbilityManager {
             data.setGrantedFlight(true);
         }
 
+        player.serverLevel().sendParticles(ModParticles.GREEN_RING.get(), player.getX(), player.getY() + 1.0, player.getZ(), 6, 0.5, 0.4, 0.5, 0.05);
+        player.serverLevel().sendParticles(ModParticles.STAR_SPARK.get(), player.getX(), player.getY() + 1.0, player.getZ(), 18, 0.7, 0.8, 0.7, 0.08);
         player.serverLevel().playSound(null, player.blockPosition(), ModSounds.CONSENSUS_GRANTED.get(), SoundSource.PLAYERS, 1.0F, 0.85F);
-        player.displayClientMessage(Component.literal("Serena e Bellicus aprovaram. Controle pleno concedido!"), true);
+        player.displayClientMessage(
+                Component.literal(AlienXConfig.ABSOLUTE_IMMORTALITY.get()
+                        ? "Serena e Bellicus aprovaram. Controle pleno e imortalidade absoluta ativos!"
+                        : "Serena e Bellicus aprovaram. Controle pleno concedido!"),
+                true
+        );
         ModNetwork.syncToTrackingAndSelf(player, data);
     }
 
@@ -175,6 +187,7 @@ public final class AbilityManager {
             data.setGrantedFlight(false);
         }
         TelekinesisAbility.release(player.getUUID());
+        player.serverLevel().sendParticles(ModParticles.STAR_MOTE.get(), player.getX(), player.getY() + 1.0, player.getZ(), 14, 0.5, 0.6, 0.5, 0.05);
         player.serverLevel().playSound(null, player.blockPosition(), ModSounds.TRANSFORM_END.get(), SoundSource.PLAYERS, 0.85F, 0.8F);
         ModNetwork.syncToTrackingAndSelf(player, data);
     }

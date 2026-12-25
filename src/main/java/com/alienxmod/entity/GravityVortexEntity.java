@@ -37,9 +37,7 @@ public class GravityVortexEntity extends Entity {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        // Sem dados sincronizados extras necessários
-    }
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {}
 
     @Override
     public void tick() {
@@ -53,9 +51,21 @@ public class GravityVortexEntity extends Entity {
         int radius = AlienXConfig.VORTEX_RADIUS.get();
         Vec3 center = this.position();
 
-        if (ageTicks % 3 == 0) {
-            serverLevel.sendParticles(ModParticles.STAR_MOTE.get(), center.x, center.y, center.z, 6, 1.4, 1.4, 1.4, 0.08);
-            serverLevel.sendParticles(ModParticles.VOID_RING.get(), center.x, center.y, center.z, 1, 0.1, 0.1, 0.1, 0.02);
+        if (ageTicks % 2 == 0) {
+            for (int i = 0; i < 3; i++) {
+                double ang = (ageTicks * 0.45) + i * (Math.PI * 2.0 / 3.0);
+                double r = 1.6 + (i * 0.45);
+                serverLevel.sendParticles(
+                        ModParticles.ACCRETION_SPARK.get(),
+                        center.x + Math.cos(ang) * r,
+                        center.y + 0.35 + Math.sin(ang * 0.5) * 0.2,
+                        center.z + Math.sin(ang) * r,
+                        1, 0.08, 0.05, 0.08, 0.02
+                );
+            }
+        }
+        if (ageTicks % 4 == 0) {
+            serverLevel.sendParticles(ModParticles.STAR_SPARK.get(), center.x, center.y + 0.4, center.z, 3, 2.0, 1.5, 2.0, 0.06);
         }
 
         AABB box = new AABB(center, center).inflate(radius);
@@ -105,7 +115,8 @@ public class GravityVortexEntity extends Entity {
         }
 
         if (finalBurst) {
-            serverLevel.sendParticles(ModParticles.VOID_RING.get(), center.x, center.y, center.z, 12, 0.8, 0.8, 0.8, 0.15);
+            serverLevel.sendParticles(ModParticles.VOID_RING.get(), center.x, center.y + 0.4, center.z, 10, 0.8, 0.8, 0.8, 0.14);
+            serverLevel.sendParticles(ModParticles.ACCRETION_SPARK.get(), center.x, center.y + 0.4, center.z, 20, 1.0, 0.6, 1.0, 0.18);
             this.discard();
         }
     }

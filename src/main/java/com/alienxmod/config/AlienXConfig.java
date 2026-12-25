@@ -8,6 +8,7 @@ public final class AlienXConfig {
     public static final ModConfigSpec.IntValue TRANSFORM_DURATION_SECONDS;
     public static final ModConfigSpec.IntValue TRANSFORM_COOLDOWN_SECONDS;
     public static final ModConfigSpec.IntValue CONSENSUS_UNLOCK_MINUTES;
+    public static final ModConfigSpec.BooleanValue ABSOLUTE_IMMORTALITY;
     public static final ModConfigSpec.BooleanValue ALLOW_PVP_ABILITIES;
     public static final ModConfigSpec.IntValue MAX_CLONES_PER_PLAYER;
     public static final ModConfigSpec.IntValue REWIND_BUFFER_LIMIT;
@@ -25,6 +26,8 @@ public final class AlienXConfig {
                 .defineInRange("transformCooldownSeconds", 60, 0, 600);
         CONSENSUS_UNLOCK_MINUTES = b.comment("Minutes Serena & Bellicus consensus stays unlocked.")
                 .defineInRange("consensusUnlockMinutes", 30, 1, 1440);
+        ABSOLUTE_IMMORTALITY = b.comment("When true (default), transforming into Alien X grants absolute immortality, blocking all damage including /kill, void, and negative effects.")
+                .define("absoluteImmortality", true);
         b.pop();
 
         b.push("balance_and_safety");

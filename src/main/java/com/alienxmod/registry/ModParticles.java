@@ -17,5 +17,20 @@ public final class ModParticles {
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> VOID_RING =
             PARTICLES.register("void_ring", () -> new SimpleParticleType(true));
 
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> STAR_SPARK =
+            PARTICLES.register("star_spark", () -> new SimpleParticleType(true));
+
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> GREEN_RING =
+            PARTICLES.register("green_ring", () -> new SimpleParticleType(true));
+
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> CLOCK_SHARD =
+            PARTICLES.register("clock_shard", () -> new SimpleParticleType(true));
+
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> RIFT_SHARD =
+            PARTICLES.register("rift_shard", () -> new SimpleParticleType(true));
+
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> ACCRETION_SPARK =
+            PARTICLES.register("accretion_spark", () -> new SimpleParticleType(true));
+
     private ModParticles() {}
 }

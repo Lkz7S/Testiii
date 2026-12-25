@@ -3,13 +3,17 @@ package com.alienxmod.client;
 import com.alienxmod.AlienXMod;
 import com.alienxmod.ability.AbilityType;
 import com.alienxmod.client.model.AlienXModel;
+import com.alienxmod.client.particle.CosmicParticle;
 import com.alienxmod.client.particle.StarMoteParticle;
 import com.alienxmod.client.particle.VoidRingParticle;
 import com.alienxmod.client.render.AlienXCloneRenderer;
 import com.alienxmod.client.render.AlienXPlayerRenderer;
+import com.alienxmod.client.render.DimensionalRiftRenderer;
 import com.alienxmod.client.render.GravityVortexRenderer;
+import com.alienxmod.client.render.TemporalPulseRenderer;
 import com.alienxmod.client.screen.AlienXHudOverlay;
 import com.alienxmod.client.screen.DebateScreen;
+import com.alienxmod.client.screen.RadialMenuScreen;
 import com.alienxmod.network.ModNetwork;
 import com.alienxmod.network.TriggerAbilityPayload;
 import com.alienxmod.registry.ModEntities;
@@ -61,11 +65,18 @@ public final class AlienXClientInit {
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.ALIEN_X_CLONE.get(), AlienXCloneRenderer::new);
         event.registerEntityRenderer(ModEntities.GRAVITY_VORTEX.get(), GravityVortexRenderer::new);
+        event.registerEntityRenderer(ModEntities.DIMENSIONAL_RIFT.get(), DimensionalRiftRenderer::new);
+        event.registerEntityRenderer(ModEntities.TEMPORAL_PULSE.get(), TemporalPulseRenderer::new);
     }
 
     private static void registerParticles(RegisterParticleProvidersEvent event) {
         event.registerSpriteSet(ModParticles.STAR_MOTE.get(), StarMoteParticle.Provider::new);
         event.registerSpriteSet(ModParticles.VOID_RING.get(), VoidRingParticle.Provider::new);
+        event.registerSpriteSet(ModParticles.STAR_SPARK.get(), CosmicParticle.StarSparkProvider::new);
+        event.registerSpriteSet(ModParticles.GREEN_RING.get(), CosmicParticle.GreenRingProvider::new);
+        event.registerSpriteSet(ModParticles.CLOCK_SHARD.get(), CosmicParticle.ClockShardProvider::new);
+        event.registerSpriteSet(ModParticles.RIFT_SHARD.get(), CosmicParticle.RiftShardProvider::new);
+        event.registerSpriteSet(ModParticles.ACCRETION_SPARK.get(), CosmicParticle.AccretionSparkProvider::new);
     }
 
     private static void registerGuiLayers(RegisterGuiLayersEvent event) {
@@ -82,12 +93,15 @@ public final class AlienXClientInit {
         }
         var data = AlienXClientData.getLocal();
         if (data == null || !data.hasControl()) {
-            // Consome pressionamentos pendentes para não disparar ao transformar
             for (var mapping : AlienXKeybinds.ALL) {
                 while (mapping.consumeClick()) {
                     // descartar
                 }
             }
+            return;
+        }
+        while (AlienXKeybinds.RADIAL_MENU.consumeClick()) {
+            mc.setScreen(new RadialMenuScreen());
             return;
         }
         for (AbilityType type : AbilityType.values()) {

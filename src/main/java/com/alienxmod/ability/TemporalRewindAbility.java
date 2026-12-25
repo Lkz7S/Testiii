@@ -1,6 +1,8 @@
 package com.alienxmod.ability;
 
 import com.alienxmod.data.BlockRewindManager;
+import com.alienxmod.entity.TemporalPulseEntity;
+import com.alienxmod.registry.ModEntities;
 import com.alienxmod.registry.ModParticles;
 import com.alienxmod.registry.ModSounds;
 import net.minecraft.network.chat.Component;
@@ -15,9 +17,15 @@ public final class TemporalRewindAbility {
         ServerLevel level = player.serverLevel();
         int restored = BlockRewindManager.rewindAround(level, player.blockPosition(), RADIUS);
 
-        // Cura 6 coracoes mesmo se nao houver blocos quebrados recentes
+        TemporalPulseEntity pulse = ModEntities.TEMPORAL_PULSE.get().create(level);
+        if (pulse != null) {
+            pulse.moveTo(player.getX(), player.getY(), player.getZ(), 0.0F, 0.0F);
+            level.addFreshEntity(pulse);
+        }
+
         player.heal(12.0F);
-        level.sendParticles(ModParticles.VOID_RING.get(), player.getX(), player.getY() + 1.0, player.getZ(), 10, 1.5, 0.5, 1.5, 0.05);
+        level.sendParticles(ModParticles.GREEN_RING.get(), player.getX(), player.getY() + 1.0, player.getZ(), 5, 0.6, 0.4, 0.6, 0.04);
+        level.sendParticles(ModParticles.CLOCK_SHARD.get(), player.getX(), player.getY() + 1.1, player.getZ(), 14, 1.4, 0.6, 1.4, 0.05);
         level.playSound(null, player.blockPosition(), ModSounds.REWIND_CAST.get(), SoundSource.PLAYERS, 0.9F, 1.15F);
 
         if (restored > 0) {

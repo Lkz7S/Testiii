@@ -2,6 +2,7 @@ package com.alienxmod.network;
 
 import com.alienxmod.ability.AbilityManager;
 import com.alienxmod.ability.AbilityType;
+import com.alienxmod.config.AlienXConfig;
 import com.alienxmod.data.AlienXData;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -56,15 +57,27 @@ public final class ModNetwork {
                     }
                 })
         );
+
+        registrar.playToServer(
+                RevertTransformPayload.TYPE,
+                RevertTransformPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player() instanceof ServerPlayer player) {
+                        AbilityManager.revertTransformation(player, true);
+                    }
+                })
+        );
     }
 
     public static void syncToTrackingAndSelf(ServerPlayer player, AlienXData data) {
+        data.setImmortal(AlienXConfig.ABSOLUTE_IMMORTALITY.get());
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(
                 player, new SyncAlienXDataPayload(player.getUUID(), data.copy())
         );
     }
 
     public static void syncToObserver(ServerPlayer observer, ServerPlayer target, AlienXData data) {
+        data.setImmortal(AlienXConfig.ABSOLUTE_IMMORTALITY.get());
         PacketDistributor.sendToPlayer(observer, new SyncAlienXDataPayload(target.getUUID(), data.copy()));
     }
 
